@@ -1,0 +1,41 @@
+(myserver_app) {
+	encode zstd gzip
+
+	redir /A_sim /A_sim/ 308
+
+	handle /A_sim/api/* {
+		uri strip_prefix /A_sim
+		reverse_proxy 127.0.0.1:8100
+	}
+
+	handle /A_sim/_next/* {
+		root * /opt/a-sim/current/dist/client
+		file_server
+	}
+
+	handle /A_sim/* {
+		reverse_proxy 127.0.0.1:3100
+	}
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	handle {
+		root * /srv/myserver-web/current
+		try_files {path} /index.html
+		file_server
+	}
+
+	header /A_sim/_next/* Cache-Control "public, max-age=31536000, immutable"
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+xenoblade.vip, www.xenoblade.vip {
+	import myserver_app
+}

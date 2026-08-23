@@ -1,0 +1,20 @@
+[Unit]
+Description=A-Sim Vinext frontend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=a-sim
+Group=a-sim
+WorkingDirectory=/opt/a-sim/current
+ExecStart=/opt/a-sim/current/node_modules/.bin/vinext start --hostname 127.0.0.1 --port 3100
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
